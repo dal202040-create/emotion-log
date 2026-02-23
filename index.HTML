@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>위드플래닝 마음챙김 수련활동 - 이모션 로그</title>
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 800px;
+            background-color: #ffffff;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        /* 헤더 & 뒤로가기 버튼 스타일 */
+        .header {
+            background-color: #2b6cb0;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0 10px 0 0;
+            visibility: hidden;
+        }
+        .header-title {
+            flex: 1;
+            text-align: center;
+        }
+        .header-placeholder {
+            width: 24px;
+        }
+
+        /* 진행 상태바 */
+        .progress-container {
+            background: #edf2f7;
+            height: 6px;
+            width: 100%;
+            display: none; 
+        }
+        .progress-bar {
+            background: #3182ce;
+            height: 100%;
+            width: 20%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: none;
+        }
+        .content.active {
+            display: block;
+        }
+
+        /* 시작 화면 */
+        .start-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            padding: 0 20px;
+        }
+        .main-title {
+            text-align: center;
+            color: #1a365d;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+        .main-title .highlight {
+            color: #2b6cb0;
+            font-size: 2.2rem;
+            display: block;
+            margin-top: 5px;
+        }
+        .sub-title {
+            text-align: center;
+            color: #718096;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 40px;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .input-group {
+            margin-bottom: 30px;
+        }
+        .input-label {
+            display: block;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        .name-input {
+            width: 100%;
+            padding: 18px;
+            border: 2px solid #cbd5e0;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            text-align: center;
+        }
+        .name-input:focus {
+            outline: none;
+            border-color: #3182ce;
+            background-color: #ebf4ff;
+        }
+
+        /* 활동 뱃지 및 스텝 텍스트 */
+        .step-indicator {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #4a5568;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .selected-activity-badge {
+            background: #e6fffa;
+            color: #285e61;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.15rem;
+            margin-bottom: 20px;
+            border: 2px dashed #319795;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            word-break: keep-all;
+        }
+
+        /* 질문 스타일 */
+        .question-card {
+            background: #f7fafc;
+            padding: 15px 10px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #edf2f7;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .question-title {
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #2d3748;
+            font-size: 1.05rem;
+            text-align: center;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            padding: 0 10px;
+        }
+        input[type=range] {
+            flex: 1;
+            cursor: pointer;
+            height: 6px;
+            accent-color: #3182ce;
+        }
+        .labels-5 {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        .label-col {
+            flex: 1;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #718096;
+            line-height: 1.2;
+            padding: 0 2px;
+            word-break: keep-all;
+        }
+        .label-col span {
+            display: block;
+            font-weight: 800;
+            color: #4a5568;
+            font-size: 0.85rem;
+            margin-bottom: 3px;
+        }
+        
+        /* 버튼 스타일 */
+        .btn {
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            padding: 18px;
+            width: 100%;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+        .btn:hover { background-color: #2b6cb0; }
+        .btn-submit { background-color: #dd6b20; }
+        .btn-submit:hover { background-color: #c05621; }
+        .btn-start { background-color: #38a169; font-size: 1.3rem; padding: 20px; }
+        .btn-start:hover { background-color: #2f855a; }
+        
+        /* 결과 화면 스타일 */
+        .result-type {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #2b6cb0;
+            font-weight: 800;
+            margin: 20px 0;
+            padding: 20px;
+            background: #ebf4ff;
+            border-radius: 15px;
+        }
+        .routine-box {
+            background: #e6fffa;
+            border: 2px dashed #319795;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .routine-title {
+            color: #285e61;
+            font-weight: 800;
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+        
+        /* 결과 상세 리포트 디자인 */
+        .result-detail-box {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #edf2f7;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: left;
+            line-height: 1.6;
+        }
+        .detail-goal {
+            font-weight: 700;
+            color: #2b6cb0;
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+            background: #ebf8fa;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #3182ce;
+        }
+        .detail-section-title {
+            font-weight: 800;
+            color: #2d3748;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .detail-list {
+            padding-left: 0;
+            list-style: none;
+            margin-top: 0;
+            color: #4a5568;
+            font-size: 0.95rem;
+        }
+        .detail-list li {
+            margin-bottom: 12px;
+            padding-left: 15px;
+            position: relative;
+        }
+        .detail-list li::before {
+            content: "•";
+            color: #3182ce;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            top: -1px;
+        }
+        .detail-list li b {
+            color: #2d3748;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .detail-list li span.bullet-sub {
+            display: block;
+            color: #4a5568;
+            margin-top: 3px;
+        }
+        .btn-home {
+            background-color: #718096;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <button id="back-btn" class="back-btn" onclick="goBack()">❮</button>
+        <span class="header-title">🌱 이모션 로그</span>
+        <div class="header-placeholder"></div>
+    </div>
+    
+    <div class="progress-container" id="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="content active" id="start-screen">
+        <div class="start-container">
+            <h1 class="main-title">위드플래닝 마음챙김 수련활동<span class="highlight">이모션 로그</span></h1>
+            <p class="sub-title">모든 프로그램 종료시 기록하게 한다.</p>
+            
+            <div class="input-group">
+                <label class="input-label" for="user-name">참여자 이름</label>
+                <input type="text" id="user-name" class="name-input" placeholder="이름을 입력해주세요" autocomplete="off">
+            </div>
+            
+            <button class="btn btn-start" onclick="startApp()">시작하기</button>
+        </div>
+    </div>
+
+    <div class="content" id="survey-screen">
+        <div class="step-indicator" id="step-text">1 / 5 단계</div>
+        <div class="selected-activity-badge" id="activity-name-label">1일차 오후 프로그램: 팀빌딩</div>
+        
+        <div id="questions-container"></div>
+        
+        <button class="btn" id="next-btn" onclick="nextStep()">다음 프로그램 평가</button>
+    </div>
+
+    <div class="content" id="result-screen">
+        <h3 style="text-align: center; margin-top: 0;">📊 <span id="res-user-name" style="color:#dd6b20;"></span>님의 종합 리포트</h3>
+        <p style="text-align: center; font-size: 0.85rem; color: #718096; margin-top: -10px;">(5개 수련활동 종합 분석)</p>
+        
+        <div class="result-type" id="res-type-name"></div>
+
+        <div class="routine-box">
+            <div style="font-size: 0.95rem; color: #319795; font-weight: 700; margin-bottom: 5px;">추천 원-루틴(One-Routine)</div>
+            <div class="routine-title" id="res-routine"></div>
+        </div>
+
+        <div id="res-desc" class="result-detail-box"></div>
+
+        <button class="btn btn-home" onclick="resetApp()">처음부터 다시하기</button>
+    </div>
+</div>
+
+<script>
+    let userName = "";
+    let appState = 'start'; 
+    let currentStep = 0; 
+    
+    const activities = [
+        '1. 1일차 오후 프로그램 (팀빌딩) 🤝', 
+        '2. 1일차 밤 프로그램 (파티파티) 🪩', 
+        '3. 2일차 오전 프로그램 (루지) 🏎️',
+        '4. 2일차 오후 프로그램 (워터파크) 🌊',
+        '5. 3일차 오전 프로그램 (종합 정리) 📝'
+    ];
+    
+    const keys = ['E', 'K', 'A', 'F', 'C', 'N', 'S', 'T', 'M', 'G'];
+    
+    let answers = [
+        {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3},
+        {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3},
+        {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3},
+        {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3},
+        {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3}
+    ];
+
+    const questionsData = [
+        { id: 'E', title: '⚡ 에너지 수준', labels: ['매우<br>지침', '지침', '보통', '조금<br>활력', '매우<br>활력'] },
+        { id: 'K', title: '🎯 집중도', labels: ['딴생각<br>많음', '약간<br>산만함', '절반<br>집중', '대체로<br>집중', '완전<br>몰입'] },
+        { id: 'A', title: '🏆 성취감', labels: ['해낸것<br>없음', '조금<br>아쉬움', '어느정도<br>해냄', '꽤<br>해냄', '자랑스<br>러움'] },
+        { id: 'F', title: '😨 두려움 정도', labels: ['전혀안<br>두려움', '조금신경<br>쓰임', '보통', '조금<br>긴장됨', '많이<br>무서움'] },
+        { id: 'C', title: '🧗 도전감', labels: ['너무<br>쉬움', '조금<br>쉬움', '보통', '조금<br>어려움', '꽤해볼<br>만함'] },
+        { id: 'N', title: '✨ 신선함', labels: ['완전<br>익숙함', '조금<br>익숙함', '보통', '조금<br>새로움', '완전<br>새로움'] },
+        { id: 'S', title: '🛋️ 편안함', labels: ['많이<br>불안', '조금<br>불안', '보통', '조금<br>편안', '매우<br>안정적'] },
+        { id: 'T', title: '🔁 적용 의지', labels: ['다시<br>안함', '별로안<br>끌림', '보통', '기회되면<br>해봄', '꼭해볼<br>것'] },
+        { id: 'M', title: '😊 전반적 만족감', labels: ['매우<br>불만족', '불만족', '보통', '만족', '매우<br>만족'] },
+        { id: 'G', title: '🌱 자기 성장 느낌', labels: ['변화<br>없음', '아주조금<br>성장', '보통', '조금<br>성장', '확실히<br>성장'] }
+    ];
+
+    function initSurveyUI() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+        questionsData.forEach(q => {
+            let labelsHtml = '';
+            q.labels.forEach((text, index) => {
+                labelsHtml += `<div class="label-col"><span>${index + 1}</span>${text}</div>`;
+            });
+
+            container.innerHTML += `
+                <div class="question-card">
+                    <div class="question-title">${q.title}</div>
+                    <div class="slider-container">
+                        <input type="range" id="Q_${q.id}" min="1" max="5" value="3">
+                    </div>
+                    <div class="labels-5">
+                        ${labelsHtml}
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function startApp() {
+        const nameInput = document.getElementById('user-name').value.trim();
+        if (!nameInput) {
+            alert("참여자 이름을 입력해주세요.");
+            document.getElementById('user-name').focus();
+            return;
+        }
+        userName = nameInput;
+        appState = 'survey';
+        currentStep = 0;
+        
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('survey-screen').classList.add('active');
+        document.getElementById('progress-container').style.display = 'block';
+        
+        renderStep();
+    }
+
+    function renderStep() {
+        const surveyScreen = document.getElementById('survey-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startScreen = document.getElementById('start-screen');
+        const backBtn = document.getElementById('back-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+
+        if (appState === 'start') {
+            startScreen.classList.add('active');
+            surveyScreen.classList.remove('active');
+            resultScreen.classList.remove('active');
+            progressContainer.style.display = 'none';
+            backBtn.style.visibility = 'hidden';
+            return;
+        }
+
+        if (appState === 'survey') {
+            surveyScreen.classList.add('active');
+            resultScreen.classList.remove('active');
+            progressContainer.style.display = 'block';
+
+            document.getElementById('step-text').innerText = `${currentStep + 1} / 5 단계`;
+            document.getElementById('activity-name-label').innerText = activities[currentStep];
+            progressBar.style.width = `${(currentStep + 1) * 20}%`; 
+
+            keys.forEach(k => {
+                document.getElementById(`Q_${k}`).value = answers[currentStep][k];
+            });
+
+            const nextBtn = document.getElementById('next-btn');
+            if (currentStep === 4) {
+                nextBtn.innerText = "최종 진단 및 결과 보기";
+                nextBtn.className = "btn btn-submit";
+            } else {
+                nextBtn.innerText = `다음 프로그램 평가`;
+                nextBtn.className = "btn";
+            }
+
+            backBtn.style.visibility = 'visible';
+            surveyScreen.scrollTo(0, 0);
+
+        } else if (appState === 'result') {
+            surveyScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+            progressContainer.style.display = 'none';
+            backBtn.style.visibility = 'visible';
+            
+            document.getElementById('res-user-name').innerText = userName;
+            calculateAndShowResult();
+            resultScreen.scrollTo(0, 0);
+        }
+    }
+
+    function saveCurrentData() {
+        if(appState === 'survey') {
+            keys.forEach(k => {
+                answers[currentStep][k] = parseInt(document.getElementById(`Q_${k}`).value);
+            });
+        }
+    }
+
+    function nextStep() {
+        saveCurrentData();
+        if (currentStep < 4) {
+            currentStep++;
+            renderStep();
+        } else {
+            appState = 'result';
+            renderStep();
+        }
+    }
+
+    function goBack() {
+        if (appState === 'result') {
+            appState = 'survey';
+            currentStep = 4;
+            renderStep();
+        } else if (appState === 'survey') {
+            saveCurrentData();
+            if (currentStep > 0) {
+                currentStep--;
+                renderStep();
+            } else {
+                appState = 'start';
+                renderStep();
+            }
+        }
+    }
+
+    function resetApp() {
+        appState = 'start';
+        currentStep = 0;
+        document.getElementById('user-name').value = '';
+        answers = [
+            {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3},
+            {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3},
+            {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3},
+            {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3},
+            {E:3, K:3, A:3, F:3, C:3, N:3, S:3, T:3, M:3, G:3}
+        ];
+        renderStep();
+    }
+
+    // 결과 템플릿 생성 헬퍼 함수
+    function generateHtmlDesc(goal, methods, operations) {
+        let methodsHtml = methods.map(m => `<li>${m}</li>`).join('');
+        let operationsHtml = operations.map(o => `<li>${o}</li>`).join('');
+
+        return `
+            <div class="detail-goal">🎯 목표: ${goal}</div>
+            
+            <div class="detail-section-title">📌 실천 방법</div>
+            <ul class="detail-list">${methodsHtml}</ul>
+            
+            <div class="detail-section-title">🏢 현장 운영 적용</div>
+            <ul class="detail-list">${operationsHtml}</ul>
+        `;
+    }
+
+    function calculateAndShowResult() {
+        let avg = {};
+        keys.forEach(k => {
+            const sum = answers[0][k] + answers[1][k] + answers[2][k] + answers[3][k] + answers[4][k];
+            avg[k] = Math.round(sum / 5);
+        });
+
+        const E = avg.E, K = avg.K, A = avg.A, F = avg.F, C = avg.C;
+        const N = avg.N, S = avg.S, T = avg.T, M = avg.M, G = avg.G;
+
+        let typeName = "";
+        let routine = "";
+        let descHtml = "";
+
+        if (C >= 4 && A >= 4 && F <= 2) {
+            typeName = "🚀 성장 가속형";
+            routine = "하루 1가지 작은 도전 실행";
+            descHtml = generateHtmlDesc(
+                "성취 지향 성향을 ‘과부하 없는 지속 성장’으로 구조화",
+                [
+                    "<b>도전 범위 명확화:</b><span class='bullet-sub'>→ “오늘의 도전은 ‘5분~15분 내 완료 가능한 것’만 허용”</span>",
+                    "<b>도전 리스트 사전 구축(주 1회):</b><span class='bullet-sub'>예) 발표 리허설 5분, 모르는 사람에게 질문 1개, 새로운 도구 튜토리얼 1개</span>",
+                    "<b>행동 트리거 설정:</b><span class='bullet-sub'>→ “업무 시작 전, 또는 점심 직후” 고정 타임 슬롯 지정</span>",
+                    "<b>완료 증거 남기기:</b><span class='bullet-sub'>→ 체크리스트 ✔ / 스크린샷 / 1줄 기록</span>"
+                ],
+                [
+                    "팀 단위 ‘오늘의 마이크로 도전 보드’ 운영",
+                    "데일리 스탠드업 미팅에서 “오늘 도전 1개 공유”"
+                ]
+            );
+        } else if (F >= 4 && K <= 3 && S <= 2) {
+            typeName = "🌪️ 불안 과부하형";
+            routine = "4-4 호흡 리셋";
+            descHtml = generateHtmlDesc(
+                "즉각적 자율신경계 안정 → 인지 과부하 차단",
+                [
+                    "<b>트리거 정의:</b><span class='bullet-sub'>→ “심박이 빨라짐 / 손에 땀이 남 / 머리가 멍해질 때”</span>",
+                    "<b>4-4 호흡 루틴 표준화:</b><span class='bullet-sub'>① 4초 들이마시기<br>② 4초 멈추기<br>③ 4초 내쉬기<br>④ 4초 멈추기 (3~5회 반복)</span>",
+                    "<b>환경 도구:</b><span class='bullet-sub'>→ 스마트폰 타이머 1분 프리셋 / 손목밴드 진동 알림</span>"
+                ],
+                [
+                    "워크숍 중간 ‘리셋 타임 60초’ 공식 삽입",
+                    "교육장 벽면에 호흡 가이드 시각 자료 부착"
+                ]
+            );
+        } else if (S >= 4 && C <= 2) {
+            typeName = "🛋️ 안전 정체형";
+            routine = "하루 1번 불편한 선택";
+            descHtml = generateHtmlDesc(
+                "안정 지향 성향을 ‘미세한 확장’으로 전환",
+                [
+                    "<b>불편 선택 카테고리화:</b><span class='bullet-sub'>관계: 먼저 말 걸기<br>업무: 평소 안 하던 역할 맡기<br>환경: 늘 앉던 자리 바꾸기</span>",
+                    "<b>선택 난이도 제한:</b><span class='bullet-sub'>→ 불편도 10점 만점 중 ‘3~4점’ 수준만 허용</span>",
+                    "<b>선택 기록 템플릿:</b><span class='bullet-sub'>→ “오늘의 불편 선택: ___ / 결과: ___ / 느낀 점: ___”</span>"
+                ],
+                [
+                    "참가자에게 ‘불편 카드’ 랜덤 제공",
+                    "팀별 “오늘의 불편 도전 미션” 운영"
+                ]
+            );
+        } else if (N >= 4 && C >= 4 && A <= 2) {
+            typeName = "🔭 탐색 과잉형";
+            routine = "오늘 배운 것 1문장 정리";
+            descHtml = generateHtmlDesc(
+                "산만한 탐색 → 지식의 ‘의미화·전이’",
+                [
+                    "<b>1문장 공식 제공:</b><span class='bullet-sub'>→ “오늘 내가 배운 핵심은 ___이며, 이는 ___에 활용 가능하다.”</span>",
+                    "<b>기록 위치 고정:</b><span class='bullet-sub'>→ 노션 / 슬랙 / 팀 공용 게시판 중 1곳만 사용</span>",
+                    "<b>시간 제한:</b><span class='bullet-sub'>→ 하루 2분 이내 작성 (완성도보다 ‘고정 습관’)</span>"
+                ],
+                [
+                    "교육 종료 3분 전 ‘1문장 회고 타임’ 의무화",
+                    "우수 문장 주 1회 공유"
+                ]
+            );
+        } else if (K >= 4 && G >= 4 && T >= 4) {
+            typeName = "🧘 몰입 잠재형";
+            routine = "시작 전 5초 목표 선언";
+            descHtml = generateHtmlDesc(
+                "높은 집중 잠재력을 ‘행동 개시 트리거’로 활성화",
+                [
+                    "<b>5초 선언 포맷:</b><span class='bullet-sub'>→ “지금부터 15분 동안 나는 ___만 한다.”</span>",
+                    "<b>소리 내어 말하기:</b><span class='bullet-sub'>→ 혼자일 때도 ‘작게 소리 내기’ 권장 (행동 개시 확률 상승)</span>",
+                    "<b>몰입 구간 설정:</b><span class='bullet-sub'>→ 타이머 15~25분 + 알림 차단</span>"
+                ],
+                [
+                    "실습 전 전원 ‘5초 목표 선언’ 동시 진행",
+                    "퍼실리테이터가 구호처럼 유도"
+                ]
+            );
+        } else if (M >= 4 && G <= 2) {
+            typeName = "🎉 외적 만족형";
+            routine = "하루 1명에게 감사 표현";
+            descHtml = generateHtmlDesc(
+                "외적 인정 욕구를 ‘긍정적 관계 자산’으로 전환",
+                [
+                    "<b>감사 표현 공식:</b><span class='bullet-sub'>→ “오늘 ○○ 덕분에 ○○이 훨씬 수월했습니다.”</span>",
+                    "<b>채널 다양화:</b><span class='bullet-sub'>→ 구두 / 메신저 / 포스트잇</span>",
+                    "<b>성과-감사 연결:</b><span class='bullet-sub'>→ ‘감사 + 구체 행동’ 구조 유지</span>"
+                ],
+                [
+                    "팀 내 ‘감사 릴레이’ 운영",
+                    "워크숍 종료 시 ‘감사 메시지 카드’ 작성"
+                ]
+            );
+        } else if (F >= 4 && C <= 2) {
+            typeName = "🙈 도전 회피형";
+            routine = "실행 전 두려움 점수 매기기";
+            descHtml = generateHtmlDesc(
+                "막연한 회피 → ‘수치화된 인식’으로 행동 진입",
+                [
+                    "<b>두려움 점수화:</b><span class='bullet-sub'>→ “지금 이 행동에 대한 두려움은 10점 만점에 ___점”</span>",
+                    "<b>사후 비교:</b><span class='bullet-sub'>→ 실행 후 실제 체감 두려움 점수 재기록</span>",
+                    "<b>인지 왜곡 교정 질문:</b><span class='bullet-sub'>→ “내가 상상한 최악의 결과는 현실적으로 몇 % 확률인가?”</span>"
+                ],
+                [
+                    "도전 미션 전·후 점수 비교 시트 운영",
+                    "‘두려움 착시 체험’ 피드백 세션 구성"
+                ]
+            );
+        } else {
+            typeName = "⚖️ 균형 적응형";
+            routine = "오늘의 강점 1개 확인";
+            descHtml = generateHtmlDesc(
+                "균형형 인재의 ‘무난함’을 ‘자기효능감 강화’로 전환",
+                [
+                    "<b>강점 프롬프트:</b><span class='bullet-sub'>→ “오늘 내가 잘한 점 1가지 = ___”</span>",
+                    "<b>강점-행동 연결:</b><span class='bullet-sub'>→ “이 강점을 다음 행동에 이렇게 쓰겠다: ___”</span>",
+                    "<b>주간 리캡:</b><span class='bullet-sub'>→ 5일치 강점 목록 → 나의 반복 패턴 도출</span>"
+                ],
+                [
+                    "개인 리포트에 ‘강점 누적 그래프’ 시각화",
+                    "팀 리더가 강점 피드백 코멘트 제공"
+                ]
+            );
+        }
+
+        document.getElementById('res-type-name').innerText = typeName;
+        document.getElementById('res-routine').innerText = routine;
+        document.getElementById('res-desc').innerHTML = descHtml;
+    }
+
+    initSurveyUI();
+    renderStep();
+</script>
+
+</body>
+</html>
